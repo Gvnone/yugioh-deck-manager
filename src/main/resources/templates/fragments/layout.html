@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <body>
+    <header th:fragment="header (currentPage)">
+      <nav class="navbar navbar-expand-md navbar-dark bg-primary mb-4">
+        <div class="container">
+          <a class="navbar-brand" th:href="@{/}">Yu-Gi-Oh</a>
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarCollapse"
+            aria-controls="navbarCollapse"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div
+            class="collapse navbar-collapse align-items-md-center"
+            id="navbarCollapse"
+          >
+            <ul class="navbar-nav me-auto mb-2 mb-md-0 gap-md-1">
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  th:classappend="${currentPage == 'decks' ? 'active' : ''}"
+                  th:attrappend="aria-current=${currentPage == 'decks' ? 'page' : ''}"
+                  th:href="@{/decks}"
+                ><i class="bi bi-collection"></i> Decks</a>
+              </li>
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  th:classappend="${currentPage == 'duelists' ? 'active' : ''}"
+                  th:attrappend="aria-current=${currentPage == 'duelists' ? 'page' : ''}"
+                  th:href="@{/duelists}"
+                ><i class="bi bi-people"></i> Duelists</a>
+              </li>
+              <li class="nav-item" sec:authorize="isAuthenticated()">
+                <a
+                  class="nav-link"
+                  th:classappend="${currentPage == 'my-duel-room' ? 'active' : ''}"
+                  th:attrappend="aria-current=${currentPage == 'my-duel-room' ? 'page' : ''}"
+                  th:href="@{/my-duel-room}"
+                ><i class="bi bi-house-door"></i> My duel room</a>
+              </li>
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  th:classappend="${currentPage == 'searchDecks' ? 'active' : ''}"
+                  th:attrappend="aria-current=${currentPage == 'searchDecks' ? 'page' : ''}"
+                  th:href="@{/decks/search}"
+                ><i class="bi bi-search"></i> Search decks</a>
+              </li>
+              <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')">
+                <a
+                  class="nav-link"
+                  th:classappend="${currentPage == 'importDecks' ? 'active' : ''}"
+                  th:attrappend="aria-current=${currentPage == 'importDecks' ? 'page' : ''}"
+                  th:href="@{/decks/import}"
+                ><i class="bi bi-file-earmark-plus"></i> Import decks</a>
+              </li>
+            </ul>
+            <ul class="navbar-nav ms-auto mb-2 mb-md-0 align-items-md-center gap-md-2">
+              <li class="nav-item" sec:authorize="isAuthenticated()">
+                <span class="navbar-text text-nowrap"
+                >Welcome, <span
+                    sec:authentication="principal.duelistName"
+                  ></span>!</span>
+              </li>
+              <li class="nav-item" sec:authorize="isAuthenticated()">
+                <form
+                  class="d-flex m-0"
+                  th:action="@{/logout}"
+                  th:method="POST"
+                >
+                  <button type="submit" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                  </button>
+                </form>
+              </li>
+              <li class="nav-item" sec:authorize="!isAuthenticated()">
+                <a
+                  class="nav-link"
+                  th:href="@{/login}"
+                  th:classappend="${currentPage == 'login' ? 'active' : ''}"
+                  th:attrappend="aria-current=${currentPage == 'login' ? 'page' : ''}"
+                ><i class="bi bi-box-arrow-in-right"></i> Login</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+    </header>
+    <footer th:fragment="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-12 text-center">
+            <p>
+              &copy;
+              <th:block th:text="${#dates.year(#dates.createNow())}"></th:block>
+              Yu-Gi-Oh
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head th:insert="~{fragments/heading :: heading(title='Not found')}"></head>
+  <body>
+    <th:block
+      th:insert="~{fragments/layout :: header(currentPage='not-found')}"
+    ></th:block>
+    <main class="container">
+      <h1>Not found</h1>
+      <span th:text="${message}"></span>
+    </main>
+    <th:block th:insert="~{fragments/layout :: footer}"></th:block>
+  </body>
+</html>

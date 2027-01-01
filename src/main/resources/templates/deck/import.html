@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <th:block
+      th:insert="~{fragments/heading :: heading(title='Import decks')}"
+    ></th:block>
+  </head>
+  <body>
+    <th:block
+      th:insert="~{fragments/layout :: header(currentPage = 'importDecks')}"
+    ></th:block>
+    <main class="container">
+      <h1>Import decks</h1>
+
+      <div class="alert alert-success" th:if="${inProgress}">
+        <i class="bi bi-hourglass-split"></i> <strong>File upload
+          successful!</strong> The import is running in the background.
+      </div>
+
+      <form
+        id="import-decks-form"
+        th:action="@{/decks/import}"
+        method="POST"
+        enctype="multipart/form-data"
+      >
+        <div class="mb-3">
+          <label for="decksCsv" class="form-label"
+          >Select a CSV file to upload</label>
+          <input
+            class="form-control"
+            type="file"
+            name="decksCsv"
+            id="decksCsv"
+          />
+        </div>
+        <button type="submit" class="btn btn-primary">Import decks</button>
+      </form>
+    </main>
+    <th:block th:insert="~{fragments/layout :: footer}"></th:block>
+  </body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <th:block
+      th:insert="~{fragments/heading :: heading(title='My duel room')}"
+    ></th:block>
+  </head>
+  <body>
+    <th:block
+      th:insert="~{fragments/layout :: header(currentPage = 'my-duel-room')}"
+    ></th:block>
+    <main class="container">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <img
+          th:src="@{${duelist.imageUrl()}}"
+          th:alt="${duelist.name()}"
+          class="duelist-avatar duelist-avatar--lg rounded-circle"
+          onerror="this.onerror = null;
+this.src = '/image/404.jpg'"
+        />
+        <h1 class="mb-0" th:text="'My duel room — ' + ${duelist.name()}"></h1>
+      </div>
+
+      <table class="table table-striped table-bordered">
+        <tbody>
+          <tr>
+            <th scope="row" class="w-25">Title</th>
+            <td th:text="${duelist.title()}"></td>
+          </tr>
+          <tr>
+            <th scope="row">Exact win rate</th>
+            <td th:text="${#numbers.formatDecimal(privateDetails.winRate() * 100, 1, 2)} + '%'">
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Birth date</th>
+            <td th:text="${privateDetails.birthDate()}"></td>
+          </tr>
+          <tr>
+            <th scope="row">Account email</th>
+            <td th:text="${privateDetails.email()}"></td>
+          </tr>
+          <tr>
+            <th scope="row">Decks</th>
+            <td th:text="${duelist.deckCount()}"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 class="mt-4">My decks</h2>
+
+      <div th:if="${privateDetails.hasDecks()}">
+        <div class="card mb-3" th:each="deck : ${privateDetails.decks()}">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span>
+              <a
+                th:href="@{'/decks/' + ${deck.id()}}"
+                th:text="${deck.name()}"
+              ></a>
+              <span
+                class="badge rounded-pill text-bg-primary ms-2"
+                th:text="${deck.archetype()}"
+              ></span>
+            </span>
+            <small
+              class="text-muted"
+              th:text="'Created ' + ${deck.createdOn()}"
+            ></small>
+          </div>
+          <div class="card-body">
+            <div
+              th:if="${deck.hasCards()}"
+              class="deck-card-images"
+            >
+              <figure
+                th:each="card : ${deck.cards()}"
+                class="deck-card-thumb mb-0 text-center"
+              >
+                <img
+                  th:src="@{${card.imageUrl()}}"
+                  th:alt="${card.name()}"
+                  th:title="${card.name()}"
+                  class="rounded"
+                  onerror="this.onerror = null;
+this.src = '/image/404.jpg'"
+                />
+              </figure>
+            </div>
+            <i class="text-muted" th:if="!${deck.hasCards()}"
+            >No cards in this deck</i>
+          </div>
+        </div>
+      </div>
+      <p class="text-muted" th:if="!${privateDetails.hasDecks()}">
+        You have no decks yet. Add one on the decks page.
+      </p>
+    </main>
+    <th:block th:insert="~{fragments/layout :: footer}"></th:block>
+  </body>
+</html>

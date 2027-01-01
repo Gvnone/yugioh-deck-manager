@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <th:block
+      th:insert="~{fragments/heading :: heading(title='Decks')}"
+    ></th:block>
+    <script th:src="@{/js/bundle-decks-overview.js}" defer></script>
+  </head>
+  <body>
+    <th:block
+      th:insert="~{fragments/layout :: header(currentPage = 'decks')}"
+    ></th:block>
+    <main class="container">
+      <h1
+        th:text="'Decks (' + ${decks.getAmount()} + ')'"
+        th:attrappend="data-deck-count=${decks.getAmount()}"
+      >
+      </h1>
+
+      <div class="alert alert-warning" sec:authorize="!isAuthenticated()">
+        You are viewing decks as a guest. <a th:href="@{/login}">Log in</a> to
+        add, edit, or remove your own decks.
+      </div>
+
+      <form
+        id="add-deck-form"
+        class="mb-3 card d-none"
+        sec:authorize="isAuthenticated()"
+      >
+        <div class="card-header">
+          Add deck
+        </div>
+        <div class="card-body">
+          <div id="error-messages" class="invalid-feedback d-block"></div>
+          <div class="mb-3">
+            <label for="name" class="form-label">Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="name"
+              name="name"
+              required
+              minlength="1"
+              maxlength="25"
+            >
+          </div>
+          <div class="mb-3">
+            <label for="archetype" class="form-label">Archetype</label>
+            <input
+              type="text"
+              class="form-control"
+              id="archetype"
+              name="archetype"
+              required
+              minlength="1"
+              maxlength="25"
+            >
+          </div>
+          <div class="mb-3">
+            <span class="form-label d-block">Cards</span>
+            <div id="cardIds" class="border rounded p-2 deck-card-checkbox-list">
+              <div
+                th:each="card : ${cards}"
+                class="form-check"
+              >
+                <input
+                  class="form-check-input deck-card-checkbox"
+                  type="checkbox"
+                  name="cardIds"
+                  th:id="'card-' + ${card.id()}"
+                  th:value="${card.id()}"
+                  th:attr="data-card-name=${card.name()},data-card-image-url=${card.imageUrl()}"
+                >
+                <label
+                  class="form-check-label"
+                  th:for="'card-' + ${card.id()}"
+                  th:text="'#' + ${card.id()} + ' ' + ${card.name()}"
+                ></label>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Add deck</button>
+            <button type="button" class="btn btn-secondary" id="cancel-add-deck">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <table class="table table-striped table-bordered">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Archetype</th>
+            <th>Duelist</th>
+            <th>Cards</th>
+            <th class="text-center">
+              <span class="d-block">Actions</span>
+              <button
+                type="button"
+                id="show-add-deck-form"
+                class="btn btn-sm btn-primary mt-1"
+                sec:authorize="isAuthenticated()"
+              >
+                Add deck
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="deck : ${decks.decks()}" th:id="'deck-' + ${deck.id()}">
+            <td th:text="'#' + ${deck.id()}"></td>
+            <td>
+              <th:block th:if="${deck.canModify()}">
+                <span class="deck-name-display">
+                  <a
+                    class="deck-detail-link"
+                    th:href="@{'/decks/' + ${deck.id()}}"
+                    th:text="${deck.name()}"
+                  ></a>
+                </span>
+                <input
+                  type="text"
+                  class="form-control form-control-sm deck-name d-none"
+                  th:value="${deck.name()}"
+                >
+              </th:block>
+              <a
+                th:unless="${deck.canModify()}"
+                class="deck-detail-link"
+                th:href="@{'/decks/' + ${deck.id()}}"
+                th:text="${deck.name()}"
+              ></a>
+            </td>
+            <td>
+              <th:block th:if="${deck.canModify()}">
+                <span class="deck-archetype-display">
+                  <span
+                    class="badge rounded-pill text-bg-primary deck-archetype-badge"
+                    th:text="${deck.archetype()}"
+                  ></span>
+                </span>
+                <input
+                  type="text"
+                  class="form-control form-control-sm deck-archetype d-none"
+                  th:value="${deck.archetype()}"
+                >
+              </th:block>
+              <span
+                th:unless="${deck.canModify()}"
+                class="badge rounded-pill text-bg-primary deck-archetype-badge"
+                th:text="${deck.archetype()}"
+              ></span>
+            </td>
+            <td>
+              <a
+                th:href="@{'/duelists/' + ${deck.duelist().id()}}"
+                class="duelist-link"
+              >
+                <img
+                  th:src="@{${deck.duelist().imageUrl()}}"
+                  th:alt="${deck.duelist().name()}"
+                  class="duelist-avatar rounded-circle"
+                  onerror="this.onerror = null;
+this.src = '/image/404.jpg'"
+                />
+                <span th:text="${deck.duelist().name()}"></span>
+              </a>
+            </td>
+            <td class="align-middle">
+              <div
+                th:if="${deck.hasCards()}"
+                class="deck-card-images deck-card-images--inline"
+              >
+                <figure
+                  th:each="card : ${deck.cards()}"
+                  class="deck-card-thumb mb-0 text-center"
+                >
+                  <img
+                    th:src="@{${card.imageUrl()}}"
+                    th:alt="${card.name()}"
+                    th:title="${card.name()}"
+                    class="rounded"
+                    onerror="this.onerror = null;
+this.src = '/image/404.jpg'"
+                  />
+                </figure>
+              </div>
+              <i class="text-muted" th:if="!${deck.hasCards()}"
+              >No cards in deck</i>
+            </td>
+            <td class="align-middle text-center">
+              <th:block th:if="${deck.canModify()}">
+                <div class="deck-actions-view d-flex gap-1 justify-content-center">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary edit-deck-button"
+                    th:attrappend="data-deck-id=${deck.id()}"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-danger remove-deck-button"
+                    th:attrappend="data-deck-id=${deck.id()}"
+                  >
+                    Remove
+                  </button>
+                </div>
+                <div class="deck-actions-edit d-none d-flex gap-1 justify-content-center">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary save-deck-button"
+                    th:attrappend="data-deck-id=${deck.id()}"
+                  >
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-secondary cancel-edit-deck-button"
+                    th:attrappend="data-deck-id=${deck.id()}"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </th:block>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+    <th:block th:insert="~{fragments/layout :: footer}"></th:block>
+  </body>
+</html>

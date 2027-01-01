@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+  <head>
+    <th:block
+      th:insert="~{fragments/heading :: heading (title = 'Register')}"
+    />
+  </head>
+  <body>
+    <th:block
+      th:insert="~{fragments/layout :: header (currentPage = 'register')}"
+    />
+    <main class="container">
+      <h1>Register as a duelist</h1>
+
+      <form
+        th:action="@{/register}"
+        th:object="${registerDuelist}"
+        method="POST"
+        class="col-md-6"
+      >
+        <div class="pb-3">
+          <label for="name" class="form-label">Duelist name</label>
+          <input id="name" th:field="*{name}" class="form-control" type="text">
+          <div
+            class="text-danger"
+            th:if="${#fields.hasErrors('name')}"
+            th:errors="*{name}"
+          >
+          </div>
+        </div>
+        <div class="pb-3">
+          <label for="email" class="form-label">Email</label>
+          <input
+            id="email"
+            th:field="*{email}"
+            class="form-control"
+            type="email"
+          >
+          <div
+            class="text-danger"
+            th:if="${#fields.hasErrors('email')}"
+            th:errors="*{email}"
+          >
+          </div>
+        </div>
+        <div class="pb-3">
+          <label for="password" class="form-label">Password</label>
+          <input
+            id="password"
+            th:field="*{password}"
+            class="form-control"
+            type="password"
+          >
+          <div
+            class="text-danger"
+            th:if="${#fields.hasErrors('password')}"
+            th:errors="*{password}"
+          >
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Create account</button>
+        <a class="btn btn-link" th:href="@{/login}">Already have an account?</a>
+      </form>
+    </main>
+    <th:block th:insert="~{fragments/layout :: footer}" />
+  </body>
+</html>

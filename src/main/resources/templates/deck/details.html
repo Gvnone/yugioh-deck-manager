@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <th:block
+      th:insert="~{fragments/heading :: heading(title=${deck.name()})}"
+    ></th:block>
+    <script th:src="@{/js/bundle-deck-details.js}" defer></script>
+  </head>
+  <body>
+    <th:block
+      th:insert="~{fragments/layout :: header(currentPage = 'decks')}"
+    ></th:block>
+    <main class="container" th:attr="data-deck-id=${deck.id()}">
+      <div
+        id="deck-header"
+        class="d-flex justify-content-between gap-2 align-items-center mb-3"
+      >
+        <h1 id="deck-title" class="mb-0" th:text="${deck.name()}"></h1>
+        <button
+          class="btn btn-primary"
+          type="button"
+          id="edit-deck-button"
+          th:if="${deck.canModify()}"
+        >
+          Edit
+        </button>
+      </div>
+
+      <form
+        id="edit-deck-form"
+        th:if="${deck.canModify()}"
+        class="card mb-3 d-none"
+      >
+        <div class="card-header">Edit deck</div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label for="edit-deck-name" class="form-label">Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="edit-deck-name"
+              required
+              minlength="1"
+              maxlength="25"
+              th:value="${deck.name()}"
+            >
+          </div>
+          <div class="mb-3">
+            <label for="edit-deck-archetype" class="form-label">Archetype</label>
+            <input
+              type="text"
+              class="form-control"
+              id="edit-deck-archetype"
+              required
+              minlength="1"
+              maxlength="25"
+              th:value="${deck.archetype()}"
+            >
+          </div>
+          <div class="mb-3" sec:authorize="hasRole('ADMIN')">
+            <label for="edit-deck-created-on" class="form-label">Created on</label>
+            <input
+              type="date"
+              class="form-control"
+              id="edit-deck-created-on"
+              th:value="${deck.createdOn()}"
+            >
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">Save</button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="cancel-edit-deck-button"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <table class="table table-striped table-bordered">
+        <tbody>
+          <tr>
+            <th scope="row" class="w-25">ID</th>
+            <td th:text="'#' + ${deck.id()}"></td>
+          </tr>
+          <tr>
+            <th scope="row">Name</th>
+            <td id="deck-name-value" th:text="${deck.name()}"></td>
+          </tr>
+          <tr>
+            <th scope="row">Archetype</th>
+            <td>
+              <span
+                id="deck-archetype-value"
+                class="badge rounded-pill text-bg-primary"
+                th:text="${deck.archetype()}"
+              ></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Created on</th>
+            <td id="deck-created-on-value" th:text="${deck.createdOn()}"></td>
+          </tr>
+          <tr>
+            <th scope="row">Owner</th>
+            <td>
+              <a
+                th:href="@{'/duelists/' + ${deck.duelistId()}}"
+                th:text="${deck.duelistName()}"
+              ></a>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Cards</th>
+            <td>
+              <div id="deck-cards" class="deck-card-images deck-card-images--inline"></div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+    <th:block th:insert="~{fragments/layout :: footer}"></th:block>
+  </body>
+</html>

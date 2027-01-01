@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+  <head>
+    <th:block th:insert="~{fragments/heading :: heading (title = 'Login')}" />
+  </head>
+  <body>
+    <th:block
+      th:insert="~{fragments/layout :: header (currentPage = 'login')}"
+    />
+    <main class="container">
+      <h1>Login</h1>
+
+      <div
+        class="alert alert-success"
+        th:if="${registrationSuccess}"
+        th:text="${registrationSuccess}"
+      >
+      </div>
+
+      <div
+        class="alert alert-warning py-2 small mb-3"
+        th:if="${param.error}"
+        role="alert"
+      >
+        Invalid email or password. Please try again.
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <form th:action="@{/login}" method="POST">
+            <div class="pb-3">
+              <label for="username" class="form-label">Email</label>
+              <input
+                id="username"
+                name="username"
+                class="form-control"
+                type="text"
+              >
+            </div>
+            <div class="pb-3">
+              <label for="password" class="form-label">Password</label>
+              <input
+                id="password"
+                name="password"
+                class="form-control"
+                type="password"
+              >
+            </div>
+            <button type="submit" class="btn btn-primary">Log in</button>
+            <a class="btn btn-link" th:href="@{/register}"
+            >Register a new account</a>
+          </form>
+        </div>
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">Demo accounts</div>
+            <div class="card-body">
+              <table class="table table-sm mb-0">
+                <thead>
+                  <tr>
+                    <th>Duelist</th>
+                    <th>Login (email)</th>
+                    <th>Password</th>
+                    <th>Role</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Maximillion Pegasus</td>
+                    <td>maximillion.pegasus@duel.com</td>
+                    <td><code>pegasus123</code></td>
+                    <td>ADMIN</td>
+                  </tr>
+                  <tr>
+                    <td>Seto Kaiba</td>
+                    <td>seto.kaiba@duel.com</td>
+                    <td><code>kaiba123</code></td>
+                    <td>ADMIN</td>
+                  </tr>
+                  <tr>
+                    <td>Yugi Muto</td>
+                    <td>yugi.muto@duel.com</td>
+                    <td><code>yugi123</code></td>
+                    <td>DUELIST</td>
+                  </tr>
+                  <tr>
+                    <td>Joey Wheeler</td>
+                    <td>joey.wheeler@duel.com</td>
+                    <td><code>joey123</code></td>
+                    <td>DUELIST</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <th:block th:insert="~{fragments/layout :: footer}" />
+  </body>
+</html>

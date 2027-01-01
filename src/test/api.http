@@ -1,0 +1,202 @@
+# API request examples
+#
+# For protected POST/PATCH/DELETE requests:
+# 1. Log in through the browser.
+# 2. Copy the JSESSIONID cookie value into session.
+# 3. Copy the CSRF token from the page meta tag into csrfToken.
+
+@host = http://localhost:8080
+@session = paste-jsessionid-here
+@csrfHeader = X-CSRF-TOKEN
+@csrfToken = paste-csrf-token-here
+
+### Login page - OK (200)
+GET {{host}}/login
+Accept: text/html
+
+### Deck cards - OK (200)
+GET {{host}}/api/decks/1/cards
+Accept: application/json
+
+### Deck cards - Not Found (404)
+GET {{host}}/api/decks/999/cards
+Accept: application/json
+
+### Search decks - OK with results (200)
+GET {{host}}/api/decks?query=Magician
+Accept: application/json
+
+### Search decks - OK without results (200)
+GET {{host}}/api/decks?query=non_existent
+Accept: application/json
+
+### Create deck - Unauthorized without session (401)
+POST {{host}}/api/decks
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "My new deck",
+  "archetype": "Dragon",
+  "cardIds": [1, 2, 3]
+}
+
+### Create deck - Forbidden without CSRF token (403)
+POST {{host}}/api/decks
+Cookie: JSESSIONID={{session}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "My new deck",
+  "archetype": "Dragon"
+}
+
+### Create deck - Created (201)
+POST {{host}}/api/decks
+Cookie: JSESSIONID={{session}}
+{{csrfHeader}}: {{csrfToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "My new deck",
+  "archetype": "Dragon"
+}
+
+### Create deck - Bad Request (400)
+POST {{host}}/api/decks
+Cookie: JSESSIONID={{session}}
+{{csrfHeader}}: {{csrfToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "",
+  "archetype": "Dragon"
+}
+
+### Update deck - OK (200)
+PATCH {{host}}/api/decks/2
+Cookie: JSESSIONID={{session}}
+{{csrfHeader}}: {{csrfToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Updated Magician Deck"
+}
+
+### Update deck - Not Found (404)
+PATCH {{host}}/api/decks/999
+Cookie: JSESSIONID={{session}}
+{{csrfHeader}}: {{csrfToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Updated Dragon Deck",
+  "archetype": "Dragon"
+}
+
+### Delete deck - No Content (204)
+DELETE {{host}}/api/decks/1
+Cookie: JSESSIONID={{session}}
+{{csrfHeader}}: {{csrfToken}}
+Accept: application/json
+
+### Delete deck - Unauthorized without session (401)
+DELETE {{host}}/api/decks/1
+Accept: application/json
+
+### Delete deck - Not Found (404)
+DELETE {{host}}/api/decks/999
+Cookie: JSESSIONID={{session}}
+{{csrfHeader}}: {{csrfToken}}
+Accept: application/json
+
+### Client create card - Created (201)
+POST {{host}}/api/cards/client
+Origin: http://localhost:9000
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Client Card",
+  "attack": 1800,
+  "defense": 1200,
+  "level": 4,
+  "attribute": "DARK",
+  "cardType": "NORMAL",
+  "artist": "Client",
+  "imageUrl": "https://images.ygoprodeck.com/images/cards/89631139.jpg"
+}
+
+### Client create card - Bad Request (400)
+POST {{host}}/api/cards/client
+Origin: http://localhost:9000
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "",
+  "attack": -1,
+  "defense": 1200,
+  "level": 4,
+  "attribute": "DARK",
+  "cardType": "NORMAL",
+  "artist": "Client"
+}
+
+### Client create deck - Created (201)
+POST {{host}}/api/decks/client
+Origin: http://localhost:9000
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Client Deck",
+  "archetype": "Dragon",
+  "duelistId": 2
+}
+
+### Client create deck - Bad Request (400)
+POST {{host}}/api/decks/client
+Origin: http://localhost:9000
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "",
+  "archetype": "Dragon",
+  "duelistId": 2
+}
+
+### Duelist details - OK (200)
+GET {{host}}/api/duelists/1
+Accept: application/json
+
+### Duelist details - Not Found (404)
+GET {{host}}/api/duelists/999
+Accept: application/json
+
+### Update duelist - Forbidden for non-admin or missing CSRF (403)
+PATCH {{host}}/api/duelists/1
+Cookie: JSESSIONID={{session}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Yugi Updated"
+}
+
+### Update duelist - OK as admin (200)
+PATCH {{host}}/api/duelists/1
+Cookie: JSESSIONID={{session}}
+{{csrfHeader}}: {{csrfToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Yugi Updated"
+}
